@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Media Library</h1>
+        <button onclick="document.getElementById('upload-modal').classList.remove('hidden')" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Upload</button>
+    </div>
+
+    <div class="flex gap-6">
+        <div class="w-48 shrink-0">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <h3 class="text-sm font-semibold text-gray-900 mb-3">Folders</h3>
+                <a href="/media" class="block text-sm {% if not current_folder_id %}text-brand-600 font-medium{% else %}text-gray-600{% endif %} py-1 hover:text-brand-600">All Files</a>
+                {% for folder in folders %}
+                <a href="/media?folder_id={{ folder.id }}" class="block text-sm {% if current_folder_id == folder.id %}text-brand-600 font-medium{% else %}text-gray-600{% endif %} py-1 hover:text-brand-600">{{ folder.name }}</a>
+                {% endfor %}
+                <hr class="my-3">
+                <button onclick="document.getElementById('folder-modal').classList.remove('hidden')" class="text-sm text-brand-600 hover:text-brand-700">+ New Folder</button>
+            </div>
+        </div>
+
+        <div class="flex-1">
+            {% if files %}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {% for file in files %}
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group relative">
+                    <div class="aspect-square bg-gray-50 flex items-center justify-center p-2">
+                        <img src="{{ file.filepath }}" alt="{{ file.alt_text or file.original_filename }}" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <div class="p-3">
+                        <p class="text-xs text-gray-700 truncate">{{ file.original_filename }}</p>
+                        <p class="text-xs text-gray-400">{{ file.created_at | format_date }}</p>
+                    </div>
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition">
+                        <form action="/media/{{ file.id }}/delete" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600" onclick="return confirm('Delete this file?')">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-16 bg-white rounded-xl shadow-sm border border-gray-100">
+                <p class="text-gray-500 text-sm">No files uploaded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="upload-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Upload File</h2>
+            <form action="/media/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">File</label>
+                    <input type="file" name="file" accept="image/*" required class="w-full text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Folder</label>
+                    <select name="folder_id" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm">
+                        <option value="">None</option>
+                        {% for folder in folders %}
+                        <option value="{{ folder.id }}">{{ folder.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Alt Text</label>
+                    <input type="text" name="alt_text" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Upload</button>
+                    <button type="button" onclick="document.getElementById('upload-modal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="folder-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Create Folder</h2>
+            <form action="/media/folder/create" method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Folder Name</label>
+                    <input type="text" name="name" required class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Create</button>
+                    <button type="button" onclick="document.getElementById('folder-modal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

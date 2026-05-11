@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">{{ category.name }}</h1>
+        {% if category.description %}
+        <p class="text-gray-600 mt-2">{{ category.description }}</p>
+        {% endif %}
+        <p class="text-sm text-gray-500 mt-1">{{ total_posts }} article{% if total_posts != 1 %}s{% endif %}</p>
+    </div>
+    <div class="flex flex-col lg:flex-row gap-8">
+        <div class="flex-1">
+            {% if posts %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for post in posts %}
+                {% with post=post %}{% include "components/post_card.html" %}{% endwith %}
+                {% endfor %}
+            </div>
+            {% with page=page, total_pages=total_pages %}{% include "components/pagination.html" %}{% endwith %}
+            {% else %}
+            <p class="text-gray-500 text-center py-16">No posts in this category yet.</p>
+            {% endif %}
+        </div>
+        <div class="w-full lg:w-80 flex-shrink-0">
+            {% with categories=categories %}{% include "components/sidebar.html" %}{% endwith %}
+        </div>
+    </div>
+</section>
+{% endblock %}

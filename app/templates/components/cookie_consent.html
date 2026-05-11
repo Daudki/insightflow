@@ -1,0 +1,14 @@
+<div id="cookie-consent" class="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-4 hidden z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-gray-300">We use cookies to enhance your experience. By continuing to visit this site you agree to our use of cookies.</p>
+        <div class="flex space-x-3">
+            <a href="/privacy" class="text-sm text-brand-400 hover:text-brand-300 transition">Learn More</a>
+            <button onclick="document.getElementById('cookie-consent').classList.add('hidden'); localStorage.setItem('cookies_accepted', 'true')" class="px-4 py-2 bg-brand-600 text-white text-sm rounded-lg hover:bg-brand-700 transition">Accept</button>
+        </div>
+    </div>
+</div>
+<script>
+if (!localStorage.getItem('cookies_accepted')) {
+    document.getElementById('cookie-consent').classList.remove('hidden');
+}
+</script>

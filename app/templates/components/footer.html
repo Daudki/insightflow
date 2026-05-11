@@ -1,0 +1,38 @@
+<footer class="bg-gray-900 text-gray-300 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="text-white font-bold text-lg mb-4">{{ app_name }}</h3>
+                <p class="text-sm text-gray-400">Insightful articles on technology, development, and innovation.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="/" class="hover:text-white transition">Home</a></li>
+                    <li><a href="/search" class="hover:text-white transition">Articles</a></li>
+                    <li><a href="/about" class="hover:text-white transition">About</a></li>
+                    <li><a href="/contact" class="hover:text-white transition">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Legal</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="/privacy" class="hover:text-white transition">Privacy Policy</a></li>
+                    <li><a href="/terms" class="hover:text-white transition">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Subscribe</h4>
+                <p class="text-sm text-gray-400 mb-3">Get the latest posts delivered to your inbox.</p>
+                <form action="/newsletter/subscribe" method="POST" class="flex">
+                    <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                    <input type="email" name="email" placeholder="Your email" required class="px-3 py-2 text-sm rounded-l-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 flex-grow">
+                    <button type="submit" class="px-4 py-2 bg-brand-600 text-white text-sm rounded-r-lg hover:bg-brand-700 transition">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-500">
+            &copy; 2026 {{ app_name }}. All rights reserved.
+        </div>
+    </div>
+</footer>

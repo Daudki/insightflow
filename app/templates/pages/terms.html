@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Terms &amp; Conditions</h1>
+    <div class="prose prose-lg max-w-none text-gray-700">
+        <p><em>Last updated: January 2026</em></p>
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing and using {{ app_name }}, you agree to be bound by these Terms &amp; Conditions. If you do not agree, please do not use our service.</p>
+        <h2>2. User Accounts</h2>
+        <p>You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account. You must provide accurate and complete information when registering.</p>
+        <h2>3. Content Guidelines</h2>
+        <p>When posting comments or content, you agree not to:</p>
+        <ul>
+            <li>Post unlawful, harmful, or abusive content</li>
+            <li>Violate intellectual property rights</li>
+            <li>Spam or solicit other users</li>
+            <li>Impersonate others</li>
+        </ul>
+        <h2>4. Intellectual Property</h2>
+        <p>All content published on {{ app_name }} is owned by or licensed to us. You may not reproduce, distribute, or modify our content without permission.</p>
+        <h2>5. Limitation of Liability</h2>
+        <p>{{ app_name }} is provided "as is" without warranties of any kind. We are not liable for damages arising from your use of the service.</p>
+        <h2>6. Changes</h2>
+        <p>We reserve the right to modify these terms at any time. Continued use after changes constitutes acceptance of the new terms.</p>
+        <h2>7. Contact</h2>
+        <p>For questions about these terms, please <a href="/contact">contact us</a>.</p>
+    </div>
+</section>
+{% endblock %}

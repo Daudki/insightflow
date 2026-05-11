@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <a href="/series" class="text-sm text-brand-600 hover:text-brand-700 mb-4 inline-block">&larr; All Series</a>
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ series.title }}</h1>
+    {% if series.description %}
+    <p class="text-gray-600 mb-6">{{ series.description }}</p>
+    {% endif %}
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Posts in this Series</h2>
+        {% if posts %}
+        <div class="space-y-3">
+            {% for post in posts %}
+            <a href="/blog/{{ post.slug }}" class="flex items-center justify-between py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ post.title }}</p>
+                    <p class="text-xs text-gray-500">{{ post.reading_time }} min read</p>
+                </div>
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-gray-500 text-center py-8">No posts in this series yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col md:flex-row items-center gap-8 mb-10">
+        <div class="flex-shrink-0">
+            <img src="{{ url_for('static', path='images/InsightFlow.png') }}" alt="{{ app_name }}" class="w-64 h-64 md:w-72 md:h-72 object-contain">
+        </div>
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">About {{ app_name }}</h1>
+            <p class="text-lg text-gray-600 leading-relaxed">Welcome to {{ app_name }}, your go-to source for insightful articles on technology, software development, and innovation. Our mission is to provide high-quality, in-depth content that helps developers, engineers, and tech enthusiasts stay up-to-date with the latest trends, tools, and best practices in the industry.</p>
+        </div>
+    </div>
+    <div class="prose prose-lg max-w-none text-gray-700">
+        <h2>What We Cover</h2>
+        <ul>
+            <li><strong>Web Development</strong> &mdash; Frontend and backend frameworks, best practices, and tutorials</li>
+            <li><strong>Artificial Intelligence</strong> &mdash; Machine learning, deep learning, and AI applications</li>
+            <li><strong>Cloud Computing</strong> &mdash; AWS, GCP, Azure, serverless, and infrastructure</li>
+            <li><strong>Cybersecurity</strong> &mdash; Security best practices, threat analysis, and tools</li>
+            <li><strong>DevOps</strong> &mdash; CI/CD, containerization, and automation</li>
+            <li><strong>Data Science</strong> &mdash; Data analysis, visualization, and statistical modeling</li>
+        </ul>
+        <h2>Our Team</h2>
+        <p>{{ app_name }} is maintained by a team of passionate developers, engineers, and writers who are committed to sharing knowledge and helping others grow in their technical careers.</p>
+        <h2>Get In Touch</h2>
+        <p>Have a question, suggestion, or want to contribute? We'd love to hear from you. Visit our <a href="/contact">Contact page</a> to reach out.</p>
+    </div>
+</section>
+{% endblock %}

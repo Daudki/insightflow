@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    {% if meta %}
+    <title>{{ meta.title }}</title>
+    <meta name="description" content="{{ meta.description }}">
+    {% if meta.keywords %}<meta name="keywords" content="{{ meta.keywords }}">{% endif %}
+    <meta name="robots" content="{{ meta.robots | default('index, follow') }}">
+    <link rel="canonical" href="{{ meta.canonical }}">
+    <meta property="og:type" content="{{ meta.get('og:type', 'website') }}">
+    <meta property="og:title" content="{{ meta.get('og:title', '') }}">
+    <meta property="og:description" content="{{ meta.get('og:description', '') }}">
+    <meta property="og:image" content="{{ meta.get('og:image', '') }}">
+    <meta property="og:url" content="{{ meta.get('og:url', '') }}">
+    <meta property="og:site_name" content="{{ app_name }}">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ meta.get('twitter:title', '') }}">
+    <meta name="twitter:description" content="{{ meta.get('twitter:description', '') }}">
+    <meta name="twitter:image" content="{{ meta.get('twitter:image', '') }}">
+    {% else %}
+    <title>{{ title | default(app_name) }}</title>
+    <meta name="description" content="{{ app_name }} - Insightful articles on technology, development, and innovation.">
+    {% endif %}
+
+    {% if schema_markup %}
+    <script type="application/ld+json">
+    {{ schema_markup | safe }}
+    </script>
+    {% endif %}
+
+    {% if article_schema %}
+    <script type="application/ld+json">
+    {{ article_schema | safe }}
+    </script>
+    {% endif %}
+
+    {% if breadcrumb_schema %}
+    <script type="application/ld+json">
+    {{ breadcrumb_schema | safe }}
+    </script>
+    {% endif %}
+
+    <meta name="author" content="{{ app_name }}">
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="/static/css/custom.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
+                            300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1',
+                            600: '#4f46e5', 700: '#4338ca', 800: '#3730a3',
+                            900: '#312e81', 950: '#1e1b4b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased flex flex-col min-h-screen">
+    {% include "components/navbar.html" %}
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "components/footer.html" %}
+    {% include "components/cookie_consent.html" %}
+
+    {% if ga_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ ga_id }}');
+    </script>
+    {% endif %}
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/darkmode.js"></script>
+</body>
+</html>

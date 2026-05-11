@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Manage Posts</h1>
+        <a href="/create-post" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">New Post</a>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Title</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Author</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Views</th>
+                    <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for post in posts %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <a href="/edit-post/{{ post.id }}" class="text-sm font-medium text-gray-900 hover:text-brand-600">{{ post.title[:60] }}{% if post.title|length > 60 %}...{% endif %}</a>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ post.author.display_name or post.author.username }}</td>
+                    <td class="px-6 py-4">
+                        <form action="/admin/posts/{{ post.id }}/toggle-status" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="text-xs px-2 py-0.5 rounded-full font-medium {% if post.status.value == 'published' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">{{ post.status.value }}</button>
+                        </form>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ post.created_at | format_date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ post.view_count or 0 }}</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end space-x-2">
+                            <a href="/edit-post/{{ post.id }}" class="text-sm text-brand-600 hover:text-brand-700">Edit</a>
+                            <form action="/admin/posts/{{ post.id }}/delete" method="POST" class="inline" onsubmit="return confirm('Delete this post?')">
+                                <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                                <button type="submit" class="text-sm text-red-600 hover:text-red-700">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">No posts found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% with page=page, total_pages=total_pages %}{% include "components/pagination.html" %}{% endwith %}
+</section>
+{% endblock %}

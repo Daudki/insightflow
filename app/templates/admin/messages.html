@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Contact Messages</h1>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        {% if messages %}
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+                <tr>
+                    <th class="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Name</th>
+                    <th class="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Subject</th>
+                    <th class="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="text-right px-4 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for msg in messages %}
+                <tr class="{% if not msg.is_read %}bg-brand-50{% endif %}">
+                    <td class="px-4 py-3">
+                        {% if msg.is_read %}
+                        <span class="text-xs text-gray-400">Read</span>
+                        {% else %}
+                        <span class="text-xs font-medium text-brand-600">New</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        <p class="text-sm font-medium text-gray-900">{{ msg.name }}</p>
+                        <p class="text-xs text-gray-500">{{ msg.email }}</p>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700">{{ msg.subject or '—' }}</td>
+                    <td class="px-4 py-3 text-sm text-gray-500">{{ msg.created_at | format_date }}</td>
+                    <td class="px-4 py-3 text-right">
+                        <form action="/admin/messages/{{ msg.id }}/toggle-read" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="text-xs text-brand-600 hover:text-brand-700">
+                                {% if msg.is_read %}Mark Unread{% else %}Mark Read{% endif %}
+                            </button>
+                        </form>
+                        <details class="inline-block ml-3">
+                            <summary class="text-xs text-gray-500 hover:text-gray-700 cursor-pointer">View</summary>
+                            <div class="absolute bg-white border rounded-lg shadow-lg p-4 mt-2 w-96 z-10">
+                                <p class="text-sm text-gray-700">{{ msg.message }}</p>
+                            </div>
+                        </details>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-12 text-gray-500 text-sm">No messages yet.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

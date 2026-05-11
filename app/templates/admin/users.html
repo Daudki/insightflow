@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Manage Users</h1>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">User</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Email</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Role</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Joined</th>
+                    <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for user in users %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <p class="text-sm font-medium text-gray-900">{{ user.display_name or user.username }}</p>
+                        <p class="text-xs text-gray-500">@{{ user.username }}</p>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ user.email }}</td>
+                    <td class="px-6 py-4">
+                        <form action="/admin/users/{{ user.id }}/change-role" method="POST" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <select name="role" onchange="this.form.submit()" class="text-xs px-2 py-1 border border-gray-200 rounded">
+                                <option value="reader" {% if user.role.value == 'reader' %}selected{% endif %}>Reader</option>
+                                <option value="author" {% if user.role.value == 'author' %}selected{% endif %}>Author</option>
+                                <option value="admin" {% if user.role.value == 'admin' %}selected{% endif %}>Admin</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-xs px-2 py-0.5 rounded-full {% if user.is_active %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">{{ 'Active' if user.is_active else 'Inactive' }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ user.created_at | format_date }}</td>
+                    <td class="px-6 py-4 text-right">
+                        <form action="/admin/users/{{ user.id }}/toggle-active" method="POST" class="inline" onsubmit="return confirm('Toggle active status for {{ user.username }}?')">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="text-sm {% if user.is_active %}text-red-600 hover:text-red-700{% else %}text-green-600 hover:text-green-700{% endif %}">{{ 'Deactivate' if user.is_active else 'Activate' }}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

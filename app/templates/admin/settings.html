@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Settings</h1>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 space-y-6">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-900">Site Information</h2>
+            <dl class="mt-4 space-y-3">
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Site Name</dt>
+                    <dd class="text-sm font-medium text-gray-900">{{ settings.APP_NAME }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Environment</dt>
+                    <dd class="text-sm font-medium">{{ settings.APP_ENV }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Site URL</dt>
+                    <dd class="text-sm font-medium text-gray-900">{{ settings.APP_URL }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Posts Per Page</dt>
+                    <dd class="text-sm font-medium text-gray-900">{{ settings.POSTS_PER_PAGE }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Rate Limit</dt>
+                    <dd class="text-sm font-medium text-gray-900">{{ settings.RATE_LIMIT_PER_MINUTE }}/minute</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Max Upload Size</dt>
+                    <dd class="text-sm font-medium text-gray-900">{{ settings.MAX_UPLOAD_SIZE_MB }}MB</dd>
+                </div>
+            </dl>
+        </div>
+        <div class="border-t border-gray-100 pt-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Integrations</h2>
+            <dl class="space-y-3">
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">AdSense</dt>
+                    <dd class="text-sm font-medium">{{ 'Configured' if settings.ADSENSE_CLIENT_ID else 'Not Configured' }}</dd>
+                </div>
+                <div class="flex justify-between py-2 border-b border-gray-50">
+                    <dt class="text-sm text-gray-500">Analytics</dt>
+                    <dd class="text-sm font-medium">{{ 'Configured' if settings.GOOGLE_ANALYTICS_ID else 'Not Configured' }}</dd>
+                </div>
+            </dl>
+        </div>
+        <div class="border-t border-gray-100 pt-6">
+            <p class="text-sm text-gray-500">Settings are managed via environment variables. Changes to the .env file require a server restart.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

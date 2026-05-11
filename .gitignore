@@ -1,0 +1,46 @@
+# Environment
+.env
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+venv/
+
+# Database
+*.db
+*.sqlite3
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+email_logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes (production)
+pgdata/
+redis-data/
+
+# Migration versions (keep if using Alembic properly)
+# migrations/versions/
+
+# Misc
+.sixth/

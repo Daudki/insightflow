@@ -1,0 +1,54 @@
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+            <div class="flex items-center space-x-8">
+                <a href="/" class="flex items-center"><img src="{{ url_for('static', path='images/logo.png') }}" alt="{{ app_name }}" class="h-12 w-auto md:h-14"></a>
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="text-gray-600 hover:text-brand-600 transition">Home</a>
+                    <a href="/search" class="text-gray-600 hover:text-brand-600 transition">Articles</a>
+                    <a href="/about" class="text-gray-600 hover:text-brand-600 transition">About</a>
+                    <a href="/contact" class="text-gray-600 hover:text-brand-600 transition">Contact</a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="dark-toggle" class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100" title="Toggle dark mode">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+                {% if current_user %}
+                <div class="relative" x-data="{ open: false }">
+                    <button @click="open = !open" class="flex items-center space-x-2 text-gray-700 hover:text-brand-600 transition">
+                        <span class="text-sm font-medium">{{ current_user.display_name or current_user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border py-1">
+                        <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">My Profile</a>
+                        {% if current_user.is_author %}
+                        <a href="/media" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Media Library</a>
+                        <a href="/create-post" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Create Post</a>
+                        {% endif %}
+                        {% if current_user.is_admin %}
+                        <hr class="my-1 border-gray-100">
+                        <p class="px-4 py-1 text-xs text-gray-400 uppercase">Admin</p>
+                        <a href="/admin/dashboard" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Dashboard</a>
+                        <a href="/admin/posts" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Posts</a>
+                        <a href="/admin/users" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Users</a>
+                        <a href="/admin/comments" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Comments</a>
+                        <a href="/admin/categories" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Categories</a>
+                        <a href="/admin/messages" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Messages</a>
+                        <a href="/admin/settings" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Settings</a>
+                        {% endif %}
+                        <hr class="my-1 border-gray-100">
+                        <form action="/auth/logout" method="POST" style="display:inline">
+                            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign Out</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a href="/auth/login" class="text-gray-600 hover:text-brand-600 transition text-sm font-medium">Sign In</a>
+                <a href="/auth/register" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,38 @@
+<aside class="space-y-8">
+    {% if categories %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="font-semibold text-gray-900 mb-4">Categories</h3>
+        <div class="space-y-2">
+            {% for cat in categories %}
+            <a href="/category/{{ cat.slug }}" class="flex items-center justify-between text-sm text-gray-600 hover:text-brand-600 transition py-1">
+                <span>{{ cat.name }}</span>
+                <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{{ cat.post_count or 0 }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if trending_posts %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 class="font-semibold text-gray-900 mb-4">Trending</h3>
+        <div class="space-y-4">
+            {% for post in trending_posts %}
+            <a href="/blog/{{ post.slug }}" class="flex items-start space-x-3 group">
+                {% if post.featured_image %}
+                <img src="{{ post.featured_image }}" alt="" class="w-12 h-12 rounded-lg object-cover flex-shrink-0">
+                {% else %}
+                <div class="w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+                {% endif %}
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 group-hover:text-brand-600 transition truncate">{{ post.title }}</p>
+                    <p class="text-xs text-gray-500">{{ post.view_count or 0 }} views</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</aside>

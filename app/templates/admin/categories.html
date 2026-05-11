@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Manage Categories</h1>
+        <form action="/admin/categories/create" method="POST" class="flex items-center space-x-2">
+            <input type="hidden" name="csrf_token" value="{{ get_csrf_token(request) }}">
+            <input type="text" name="name" placeholder="Category name" required class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            <button type="submit" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Add</button>
+        </form>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-50 border-b border-gray-100">
+                <tr>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Name</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Slug</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Description</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Posts</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for cat in categories %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full" style="background-color: {{ cat.color }}"></span>
+                            <span class="text-sm font-medium text-gray-900">{{ cat.name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ cat.slug }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ cat.description[:60] }}{% if cat.description|length > 60 %}...{% endif %}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ cat.post_count or 0 }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-gray-500">No categories yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% if meta %}
+<title>{{ meta.title }}</title>
+<meta name="description" content="{{ meta.description }}">
+{% if meta.keywords %}<meta name="keywords" content="{{ meta.keywords }}">{% endif %}
+<meta name="robots" content="{{ meta.robots | default('index, follow') }}">
+<link rel="canonical" href="{{ meta.canonical }}">
+<meta property="og:title" content="{{ meta.get('og:title', '') }}">
+<meta property="og:description" content="{{ meta.get('og:description', '') }}">
+<meta property="og:image" content="{{ meta.get('og:image', '') }}">
+<meta property="og:url" content="{{ meta.get('og:url', '') }}">
+<meta name="twitter:title" content="{{ meta.get('twitter:title', '') }}">
+<meta name="twitter:description" content="{{ meta.get('twitter:description', '') }}">
+<meta name="twitter:image" content="{{ meta.get('twitter:image', '') }}">
+{% endif %}
