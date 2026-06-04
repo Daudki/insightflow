@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)" />
+  <g transform="translate(80,120)">
+    <rect width="160" height="160" rx="24" fill="#fff" opacity="0.12"/>
+    <circle cx="80" cy="60" r="48" fill="#fff" opacity="0.9" />
+    <path d="M32 164c6-8 26-8 32 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text x="220" y="120" font-family="Inter, sans-serif" font-size="72" fill="#fff" font-weight="700">MindLens</text>
+    <text x="220" y="190" font-family="Inter, sans-serif" font-size="28" fill="#ffe" opacity="0.9">Reflective mood and sentiment insights</text>
+  </g>
+</svg>

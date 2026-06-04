@@ -10,6 +10,7 @@ from app.routes.media_routes import router as media_router
 from app.routes.poll_routes import router as poll_router
 from app.routes.series_routes import router as series_router
 from app.routes.notification_routes import router as notification_router
+from app.routes.cognitive_mirror_routes import router as cognitive_mirror_router
 
 all_routers = [
     auth_router,
@@ -23,4 +24,5 @@ all_routers = [
     poll_router,
     series_router,
     notification_router,
+    cognitive_mirror_router,
 ]

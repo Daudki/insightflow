@@ -72,6 +72,61 @@ button:hover, a.button:hover {
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
+/* Form controls - default and dark mode adjustments */
+input, textarea, select {
+    background-color: #ffffff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #9ca3af;
+}
+
+html.dark input,
+html.dark textarea,
+body.dark input,
+body.dark textarea,
+html.dark select,
+body.dark select {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder,
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* Buttons in dark mode retain brand contrast */
+html.dark .bg-brand-600,
+body.dark .bg-brand-600 {
+    background-color: #4f46e5;
+}
+
+/* Focus styles for accessibility */
+:focus {
+    outline: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(79,70,229,0.2);
+    outline-offset: 2px;
+}
+
+button:focus-visible, a.button:focus-visible, input:focus-visible, textarea:focus-visible {
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.12);
+}
+
+/* Mobile menu tweaks */
+.md\:hidden { display: block; }
+
+
 .dark .card,
 html.dark .bg-white,
 html.dark .bg-gray-50,
@@ -118,6 +173,22 @@ body.dark .text-gray-500,
 body.dark .text-gray-400,
 body.dark .text-gray-300 {
     color: #e2e8f0;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+body.dark .text-slate-900,
+body.dark .text-slate-800,
+body.dark .text-slate-700,
+body.dark .text-slate-600 {
+    color: #e2e8f0;
+}
+
+html.dark .text-slate-500,
+body.dark .text-slate-500 {
+    color: #94a3b8;
 }
 
 html.dark .text-black,

@@ -1,133 +1,167 @@
 """
 InsightFlow Blog Platform - Main Application Entry Point
 ========================================================
-FastAPI application with Jinja2 templates, authentication, SEO optimization,
+Flask application with Jinja2 templates, authentication, SEO optimization,
 and full blogging capabilities.
 """
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
-from starlette.middleware.sessions import SessionMiddleware
+import secrets
+import sys
 from pathlib import Path
-import os
+from types import SimpleNamespace
+
+# MindLens (optional): local cognitive-mirror package on PYTHONPATH
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cognitive-mirror"))
+
+# FastAPI-style imports in route modules resolve to flask_compat
+from app.fastapi_shim import install_fastapi_shim
+
+install_fastapi_shim()
+
+from flask import Flask, abort, jsonify, request, send_from_directory, url_for as flask_url_for
 
 from app.config.settings import settings
 from app.config.database.connection import init_db
 from app.config.database.seed import seed_database
+from app.flask_compat import Templates, register_error_handlers
+from app.middleware.security_middleware import init_security
 from app.routes import all_routers
-from app.middleware.security_middleware import (
-    SecurityHeadersMiddleware,
-    RateLimitMiddleware,
-    CSRFMiddleware,
-)
 
-# Create FastAPI app
-app = FastAPI(
-    title=settings.APP_NAME,
-    description="A modern, SEO-optimized blogging platform built with FastAPI",
-    version="1.0.0",
-    docs_url="/api/docs" if settings.DEBUG else None,
-    redoc_url="/api/redoc" if settings.DEBUG else None,
+# Create Flask app with built-in static support and template folder.
+static_dir = Path(__file__).parent / "static"
+templates_dir = Path(__file__).parent / "templates"
+app = Flask(
+    __name__,
+    static_folder=str(static_dir),
+    static_url_path="/static",
+    template_folder=str(templates_dir),
 )
 
 # Validate settings in production
 if settings.is_production:
     settings.validate_production_settings()
 
-# Session middleware must come before security middleware (outer wraps inner)
 if not settings.SESSION_SECRET_KEY:
-    raise RuntimeError("SESSION_SECRET_KEY is required. Set it in .env")
-app.add_middleware(SessionMiddleware, secret_key=settings.SESSION_SECRET_KEY, max_age=86400, same_site="lax", https_only=settings.is_production)
-
-# Security middleware (inner — runs after session is established)
-app.add_middleware(RateLimitMiddleware, max_requests=settings.RATE_LIMIT_PER_MINUTE)
-app.add_middleware(CSRFMiddleware)
-app.add_middleware(SecurityHeadersMiddleware)
-
-# Static files
-static_dir = Path(__file__).parent / "static"
-app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+    if settings.is_production:
+        raise RuntimeError("SESSION_SECRET_KEY is required. Set it in .env")
+    settings.SESSION_SECRET_KEY = secrets.token_hex(32)
+    print("Warning: SESSION_SECRET_KEY was not set. Using a temporary development secret.")
+app.secret_key = settings.SESSION_SECRET_KEY
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = settings.is_production
 
 # Upload directory
 upload_dir = Path(settings.UPLOAD_DIR)
 upload_dir.mkdir(exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(upload_dir)), name="uploads")
 
-# Jinja2 templates via Starlette
-from starlette.templating import Jinja2Templates
+# Templates and custom filters
+app.state = SimpleNamespace()
+app.state.templates = Templates(app)
+app.jinja_env.filters["format_date"] = lambda dt: dt.strftime("%B %d, %Y") if dt else ""
+app.jinja_env.filters["truncate"] = lambda text, n=160: (text[: n - 3] + "...") if len(text) > n else text
 
-templates_dir = Path(__file__).parent / "templates"
-templates = Jinja2Templates(directory=str(templates_dir))
 
-# Custom template filters
-templates.env.filters["format_date"] = lambda dt: dt.strftime("%B %d, %Y") if dt else ""
-templates.env.filters["truncate"] = lambda text, n=160: (text[:n-3] + "...") if len(text) > n else text
-
-# Safe HTML filter — re-sanitizes content at render time to prevent stored XSS
 def safe_html_filter(html_content: str) -> str:
     from app.utils.validators import sanitize_html
+
     return sanitize_html(html_content) if html_content else ""
 
-templates.env.filters["safe_html"] = safe_html_filter
 
-# Add csrf_token global for templates
-templates.env.globals["get_csrf_token"] = lambda request: request.cookies.get("csrf_token", "") if request else ""
-templates.env.globals["app_url"] = settings.APP_URL
+app.jinja_env.filters["safe_html"] = safe_html_filter
 
-# Store templates on app state
-app.state.templates = templates
+def get_csrf_token(request_obj=None):
+    if request_obj is None:
+        try:
+            return request.cookies.get("csrf_token", "")
+        except RuntimeError:
+            return ""
+    return getattr(request_obj, "cookies", {}).get("csrf_token", "")
 
-# Register all routers
+app.jinja_env.globals["get_csrf_token"] = get_csrf_token
+
+
+def url_for(endpoint: str, **values):
+    """Support Starlette-style url_for('static', path='...') in templates."""
+    if endpoint == "static" and "path" in values:
+        values = dict(values)
+        values["filename"] = values.pop("path")
+    return flask_url_for(endpoint, **values)
+
+
+app.jinja_env.globals["url_for"] = url_for
+app.jinja_env.globals["app_url"] = settings.APP_URL
+
+# Security middleware and API error formatting
+init_security(app)
+register_error_handlers(app)
+
+
+@app.route("/uploads/<path:filename>")
+def uploads(filename):
+    return send_from_directory(str(upload_dir), filename)
+
+
+# Register all blueprints (from FastAPI-style APIRouter modules)
 for router in all_routers:
-    app.include_router(router)
+    app.register_blueprint(router.bp)
 
 
-# Custom 404 handler
-@app.exception_handler(404)
-async def not_found_handler(request: Request, exc):
-    return templates.TemplateResponse(
+@app.errorhandler(404)
+def not_found_handler(exc):
+    return app.state.templates.TemplateResponse(
         "base.html",
-        {"request": request, "title": "Page Not Found", "app_name": settings.APP_NAME, "error": "The page you're looking for doesn't exist.", "current_user": None},
+        {
+            "request": request,
+            "title": "Page Not Found",
+            "app_name": settings.APP_NAME,
+            "error": "The page you're looking for doesn't exist.",
+            "current_user": None,
+        },
         status_code=404,
     )
 
 
-# Startup event: initialize database and seed data
-@app.on_event("startup")
-async def startup():
-    """Initialize database and load persisted security state on startup."""
+def startup():
+    """Initialize database and load persisted security state on first request."""
+    if app.config.get("startup_done"):
+        return
     init_db()
     from app.config.database.connection import SessionLocal
+
     db = SessionLocal()
     try:
-        seed_database(db)
-        from app.auth.security_utils import load_persisted_blacklist
-        load_persisted_blacklist(db)
+        try:
+            seed_database(db)
+        except Exception as _seed_exc:
+            print(f"Warning: database seeding failed: {_seed_exc}")
+        try:
+            from app.auth.security_utils import load_persisted_blacklist
+
+            load_persisted_blacklist(db)
+        except Exception as _blk_exc:
+            print(f"Warning: loading persisted blacklist failed: {_blk_exc}")
     finally:
         db.close()
+    app.config["startup_done"] = True
     print(f"🚀 {settings.APP_NAME} started successfully!")
     print(f"   Environment: {settings.APP_ENV}")
     print(f"   Database: {'configured' if settings.DATABASE_URL else 'not configured'}")
     print(f"   URL: {settings.APP_URL}")
 
 
-# Health check endpoint
-@app.get("/health")
-async def health_check(request: Request):
-    """Health check — restricted to localhost in production."""
+@app.before_request
+def ensure_startup():
+    startup()
+
+
+@app.route("/health")
+def health_check():
     if settings.is_production:
-        client_host = request.client.host if request.client else ""
+        client_host = request.remote_addr or ""
         if client_host not in ("127.0.0.1", "::1", "localhost"):
-            raise HTTPException(status_code=404, detail="Not found")
-    return {"status": "healthy"}
+            abort(404)
+    return jsonify({"status": "healthy"})
 
 
-# Run with uvicorn
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        "app.main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=settings.DEBUG,
-    )
+    app.run(host="0.0.0.0", port=8000, debug=settings.DEBUG)

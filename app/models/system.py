@@ -54,7 +54,7 @@ class Notification(Base):
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     action = Column(String(100), nullable=False, index=True)
     resource_type = Column(String(50), nullable=True, index=True)
@@ -72,6 +72,7 @@ class AuditLog(Base):
         Index("ix_audit_logs_user_action", "user_id", "action"),
         Index("ix_audit_logs_resource", "resource_type", "resource_id"),
         Index("ix_audit_logs_created_action", "created_at", "action"),
+        {"sqlite_autoincrement": True},
     )
 
     def __repr__(self):

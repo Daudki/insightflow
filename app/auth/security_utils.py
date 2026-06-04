@@ -4,7 +4,7 @@ import struct
 from datetime import datetime, timedelta
 from collections import defaultdict
 from typing import Optional, Set
-from fastapi import Request
+from app.flask_compat import Request
 
 
 # ─── JTI Blacklisting (in-memory cache + DB-backed) ─────────────────────
@@ -271,8 +271,19 @@ def get_client_ip(request: Request) -> str:
     forwarded = request.headers.get("X-Forwarded-For", "")
     if forwarded:
         return forwarded.split(",")[0].strip()
-    if request.client:
-        return request.client.host or "unknown"
+
+    client = getattr(request, "client", None)
+    if client is not None:
+        return getattr(client, "host", None) or "unknown"
+
+    remote_addr = getattr(request, "remote_addr", None)
+    if remote_addr:
+        return remote_addr
+
+    flask_request = getattr(request, "_flask_request", None)
+    if flask_request is not None:
+        return getattr(flask_request, "remote_addr", "unknown")
+
     return "unknown"
 
 

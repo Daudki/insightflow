@@ -30,7 +30,58 @@ def get_db():
 def init_db():
     """Initialize database tables and FTS5 virtual table."""
     Base.metadata.create_all(bind=engine)
+    _repair_audit_logs_table(engine)
     _init_fts(engine)
+
+
+def _repair_audit_logs_table(engine):
+    """Repair legacy SQLite audit_logs schema with a valid INTEGER PRIMARY KEY."""
+    is_sqlite = "sqlite" in settings.DATABASE_URL
+    if not is_sqlite:
+        return
+
+    with engine.begin() as conn:
+        table_exists = conn.execute(text("SELECT name FROM sqlite_master WHERE type='table' AND name='audit_logs' LIMIT 1")).scalar()
+        if not table_exists:
+            return
+
+        table_info = conn.execute(text("PRAGMA table_info('audit_logs')")).all()
+        id_column = next((row for row in table_info if row[1] == 'id'), None)
+        if not id_column or id_column[2].upper() == 'INTEGER' and id_column[5] == 1:
+            return
+
+        print("Repairing legacy audit_logs schema for SQLite.")
+        conn.execute(text("PRAGMA foreign_keys=OFF"))
+        conn.execute(text("DROP TABLE IF EXISTS audit_logs_new"))
+        conn.execute(text("DROP TABLE IF EXISTS audit_logs_old"))
+        conn.execute(text(
+            """
+            CREATE TABLE audit_logs_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                action VARCHAR(100) NOT NULL,
+                resource_type VARCHAR(50),
+                resource_id INTEGER,
+                details TEXT DEFAULT '',
+                old_values TEXT,
+                new_values TEXT,
+                ip_address VARCHAR(45),
+                user_agent VARCHAR(500),
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        ))
+        conn.execute(text(
+            "INSERT OR IGNORE INTO audit_logs_new (id, user_id, action, resource_type, resource_id, details, old_values, new_values, ip_address, user_agent, created_at) "
+            "SELECT id, user_id, action, resource_type, resource_id, details, old_values, new_values, ip_address, user_agent, created_at FROM audit_logs"
+        ))
+        conn.execute(text("ALTER TABLE audit_logs RENAME TO audit_logs_old"))
+        conn.execute(text("ALTER TABLE audit_logs_new RENAME TO audit_logs"))
+        conn.execute(text("DROP TABLE IF EXISTS audit_logs_old"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_user_action ON audit_logs (user_id, action)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_resource ON audit_logs (resource_type, resource_id)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_created_action ON audit_logs (created_at, action)"))
+        conn.execute(text("PRAGMA foreign_keys=ON"))
 
 
 def _init_fts(engine):

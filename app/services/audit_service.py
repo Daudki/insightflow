@@ -1,6 +1,7 @@
 """Audit logging service for tracking sensitive actions."""
 from datetime import datetime
 from typing import Optional
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from app.models.system import AuditLog
 
@@ -16,7 +17,7 @@ def log_action(
     new_values: Optional[str] = None,
     ip_address: Optional[str] = None,
     user_agent: Optional[str] = None,
-) -> AuditLog:
+) -> Optional[AuditLog]:
     """Create an audit log entry."""
     log = AuditLog(
         user_id=user_id,
@@ -30,5 +31,10 @@ def log_action(
         user_agent=user_agent[:500] if user_agent else None,
     )
     db.add(log)
-    db.commit()
+    try:
+        db.commit()
+    except SQLAlchemyError as exc:
+        db.rollback()
+        print(f"Warning: audit log failed: {exc}")
+        return None
     return log

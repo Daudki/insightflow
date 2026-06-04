@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set title = 'MindLens' %}
+
+{% block content %}
+<div class="bg-white py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl">
+            <div class="grid gap-8 xl:grid-cols-[1.3fr_0.9fr]">
+                <div class="space-y-8 p-10 lg:p-14">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-700">Built into Insightflow</span>
+                        <h1 class="mt-6 text-4xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-5xl gradient-text">MindLens</h1>
+                        <p class="mt-4 text-base leading-7 text-slate-600">A simple reflection tool. Enter a short phrase and MindLens will return emotion, sentiment, and a concise mind-state summary integrated into Insightflow.</p>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-[1.5rem] border border-slate-200 bg-white p-6">
+                            <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Emotion</p>
+                            <p class="mt-4 text-xl font-semibold text-slate-900">Sense mood</p>
+                        </div>
+                        <div class="rounded-[1.5rem] border border-slate-200 bg-white p-6">
+                            <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Sentiment</p>
+                            <p class="mt-4 text-xl font-semibold text-slate-900">Gauge tone</p>
+                        </div>
+                        <div class="rounded-[1.5rem] border border-slate-200 bg-white p-6">
+                            <p class="text-xs uppercase tracking-[0.3em] text-slate-500">Mind State</p>
+                            <p class="mt-4 text-xl font-semibold text-slate-900">Get clarity</p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        <div class="rounded-[1.5rem] border border-slate-200 bg-white p-6">
+                            <p class="text-sm font-semibold text-slate-900">Quick input</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-600">Type one brief thought and let MindLens translate it into mood insights.</p>
+                        </div>
+                        <div class="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-6">
+                            <p class="text-sm font-semibold text-slate-900">Instant reflection</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-600">See useful labels and a human-readable summary immediately.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="relative overflow-hidden bg-slate-950 text-white">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-500/20 via-transparent to-slate-950/60"></div>
+                    <div class="relative p-10 sm:p-12">
+                        <p class="text-xs uppercase tracking-[0.3em] text-brand-300">How it works</p>
+                        <h2 class="mt-4 text-3xl font-semibold tracking-tight text-white">Reflect, don’t guess.</h2>
+                        <p class="mt-4 text-sm leading-7 text-slate-300">This Insightflow-integrated page uses the Cognitive Mirror model to convert text into emotional tone and sentiment, then summarizes it into a clear mind-state statement.</p>
+
+                        <div class="mt-10 space-y-4 rounded-[1.5rem] bg-slate-900/90 p-6 ring-1 ring-white/10">
+                            <div>
+                                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Tip</p>
+                                <p class="mt-2 text-base font-semibold text-white">Short, honest reflections work best.</p>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Goal</p>
+                                <p class="mt-2 text-base font-semibold text-white">Understand the mood behind your words.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 grid gap-4 sm:grid-cols-2">
+                            <div class="rounded-[1.5rem] bg-white/5 p-5">
+                                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Local first</p>
+                                <p class="mt-2 text-sm font-semibold text-white">Uses the on-device model bundle.</p>
+                            </div>
+                            <div class="rounded-[1.5rem] bg-white/5 p-5">
+                                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Integrated UI</p>
+                                <p class="mt-2 text-sm font-semibold text-white">Styled to feel like Insightflow.</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+                    <div class="border-t border-slate-200 p-10 lg:p-12">
+                <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+                    <form id="mirror-form" class="space-y-6 rounded-[1.75rem] border border-slate-200 bg-white p-8 shadow-sm">
+                        <div>
+                            <label for="thought" class="block text-sm font-medium text-slate-900">What's on your mind?</label>
+                            <div class="mt-4">
+                                <textarea id="thought" name="text" rows="6" class="min-h-[200px] w-full rounded-[1.5rem] border border-slate-200 bg-white px-5 py-4 text-sm leading-6 text-slate-900 shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100" placeholder="Enter a brief thought, feeling, or mood..."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">Reflect with MindLens</button>
+                    </form>
+
+                    <div id="mirror-output" class="min-h-[360px] rounded-[1.75rem] border border-slate-200 bg-white p-8 shadow-sm">
+                        <div id="mirror-empty" class="space-y-3 text-center text-slate-700">
+                            <div class="text-4xl">✨</div>
+                            <p class="text-xl font-semibold text-gray-900 dark:text-white">MindLens ready</p>
+                            <p class="mx-auto max-w-xl text-sm leading-6 text-slate-600">Enter a short text sample and MindLens will show emotion, sentiment, confidence, and a clear mind-state summary.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', path='js/cognitive_mirror.js') }}"></script>
+{% endblock %}

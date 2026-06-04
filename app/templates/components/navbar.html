@@ -1,18 +1,22 @@
-<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+<nav x-data="{open:false}" class="bg-white border-b border-gray-200 sticky top-0 z-50" role="navigation" aria-label="Main navigation" @keydown.window.escape="open = false">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16 items-center">
-            <div class="flex items-center space-x-8">
-                <a href="/" class="flex items-center"><img src="{{ url_for('static', path='images/logo.png') }}" alt="{{ app_name }}" class="h-12 w-auto md:h-14"></a>
+            <div class="flex items-center space-x-4">
+                <a href="/" class="flex items-center"><img src="{{ url_for('static', path='images/logo.png') }}" alt="{{ app_name }}" class="h-10 w-auto md:h-14"></a>
                 <div class="hidden md:flex space-x-6">
                     <a href="/" class="text-gray-600 hover:text-brand-600 transition">Home</a>
                     <a href="/search" class="text-gray-600 hover:text-brand-600 transition">Articles</a>
                     <a href="/about" class="text-gray-600 hover:text-brand-600 transition">About</a>
+                    <a href="/mindlens" class="text-gray-600 hover:text-brand-600 transition">MindLens</a>
                     <a href="/contact" class="text-gray-600 hover:text-brand-600 transition">Contact</a>
                 </div>
             </div>
             <div class="flex items-center space-x-4">
-                <button id="dark-toggle" class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100" title="Toggle dark mode">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <button @click="open = !open" :aria-expanded="open" aria-controls="mobile-menu" class="md:hidden p-2 text-gray-600 rounded-lg hover:bg-gray-100" aria-label="Toggle menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <button id="dark-toggle" aria-pressed="false" class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100" title="Toggle dark mode">
+                    <svg id="dark-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path id="dark-path" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                 </button>
                 {% if current_user %}
                 <div class="relative" x-data="{ open: false }">
@@ -49,6 +53,16 @@
                 <a href="/auth/register" class="bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition">Get Started</a>
                 {% endif %}
             </div>
+        </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" x-show="open" @click.away="open = false" class="md:hidden bg-white border-t border-gray-100">
+        <div class="px-4 pt-4 pb-4 space-y-2">
+            <a href="/" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Home</a>
+            <a href="/search" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Articles</a>
+            <a href="/about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">About</a>
+            <a href="/mindlens" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">MindLens</a>
+            <a href="/contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Contact</a>
         </div>
     </div>
 </nav>
